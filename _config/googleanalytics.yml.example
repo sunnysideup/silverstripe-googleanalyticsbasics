@@ -1,16 +1,11 @@
-
-
 ################################
 # GOOGLE ANALYTICS
+# The main settings live in the CMS: Settings > Analytics.
+# These are only fallbacks / defaults.
 ################################
 
 Sunnysideup\GoogleAnalyticsBasics\GoogleAnalyticsSTE:
-  main_code: '' #e.g. UA-xxxx-y
-  use_gtag: false #set to true to use gtag.js with GA4
-
-  #May Set
-  main_site_name: '' #e.g. app.co.nz MAKE SURE THIS MATCHES WITH GA code ...
-  show_really_annoying_yellow_bar: false
-
-################################
-################################
+  main_code: '' # used if no code is set in the CMS, e.g. G-XXXXXXXXXX or GTM-XXXXXXX
+  default_type: 'auto' # auto | gtag | gtm
+  default_load_style: 'interaction' # always | idle | interaction
+  interaction_fallback_ms: 8000 # 'interaction' style: load anyway after this long. 0 = never.

@@ -23,9 +23,11 @@
         }
     ],
     "require": {
-        "silverstripe/framework": "^6.0"
+        "silverstripe/framework": "^6.0",
+        "silverstripe/cms": "^6.0",
+        "silverstripe/siteconfig": "^6.0"
     },
-    "extra": [],
+    "extra": {},
     "autoload": {
         "psr-4": {
             "Sunnysideup\\GoogleAnalyticsBasics\\": "src/"

@@ -1,28 +1,29 @@
 Google Analytics Basics
 ================================================================================
 
-Adds google analytics to your website. We use this module
-so that when google analytics upgrades its JS code (which has happened many times)
+Adds Google Analytics (GA4 / gtag.js) or Google Tag Manager to your website.
+We use this module so that when Google upgrades its JS code
 we can upgrade this module and thereby all our websites.
 
-
-Installation Instructions
+Installation
 -----------------------------------------------
 
-1. Review configs and add entries to app/_config/config.yml
-(or similar) as necessary.
-In the _config/ folder of this module
-you can usually find some examples of config options (if any).
+1. `composer require sunnysideup/googleanalyticsbasics`
+2. Run `dev/build?flush=all`.
+3. In the CMS go to **Settings > Analytics** and set:
+   - **Tracking code**: `G-XXXXXXXXXX` (GA4) or `GTM-XXXXXXX` (Tag Manager). Validated and upper-cased on save.
+   - **Type**: auto-detect (default), gtag.js or Tag Manager.
+   - **Loading style**:
+     - *Always*: load immediately.
+     - *After page load*: load once the page has loaded and the browser is idle.
+     - *On first interaction* (default): load on first scroll / mouse move / touch / key press,
+       or after `interaction_fallback_ms` so non-interacting visitors are still counted.
+   - **Do not track logged-in CMS users**.
 
-2a. Add GoogleAnalyticsCode to the bottom of your page
-by adding <% include Analytics %> to the end of your
-page template (but before </body>)
+The script is added automatically to the `<head>` (no template change needed).
+It only runs on live sites (or any site with `?testanalytics` in the URL).
 
-OR
+Config fallbacks
+-----------------------------------------------
 
-2b. add the following line to Page_Controller::init():
-```php
-
-        $this->InsertGoogleAnalyticsAsHeadTag();
-
-```
+See `_config/googleanalytics.yml.example`. Values set in the CMS win over yml.

@@ -4,3 +4,6 @@ name: GoogleAnalyticsBasics
 SilverStripe\CMS\Controllers\ContentController:
   extensions:
     - Sunnysideup\GoogleAnalyticsBasics\GoogleAnalyticsSTE
+SilverStripe\SiteConfig\SiteConfig:
+  extensions:
+    - Sunnysideup\GoogleAnalyticsBasics\GoogleAnalyticsSiteConfigExtension
