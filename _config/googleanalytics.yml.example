@@ -7,5 +7,6 @@
 Sunnysideup\GoogleAnalyticsBasics\GoogleAnalyticsSTE:
   main_code: '' # used if no code is set in the CMS, e.g. G-XXXXXXXXXX or GTM-XXXXXXX
   default_type: 'auto' # auto | gtag | gtm
-  default_load_style: 'interaction' # always | idle | interaction
-  interaction_fallback_ms: 8000 # 'interaction' style: load anyway after this long. 0 = never.
+  default_load_style: 'idle' # always | idle | interaction
+  interaction_fallback_ms: 3500 # 'interaction' style: load anyway after this long. 0 = never.
+  csp_nonce: '' # only if you use a Content-Security-Policy with a static nonce (better: implement updateGANonce(&$nonce) in an extension)

@@ -17,6 +17,8 @@ use SilverStripe\Core\Validation\ValidationResult;
  * @property ?string $GoogleAnalyticsType
  * @property ?string $GoogleAnalyticsLoadStyle
  * @property bool $GoogleAnalyticsExcludeCmsUsers
+ * @property ?string $GoogleAnalyticsConsentMode
+ * @property bool $GoogleAnalyticsDebug
  */
 class GoogleAnalyticsSiteConfigExtension extends Extension
 {
@@ -27,6 +29,10 @@ class GoogleAnalyticsSiteConfigExtension extends Extension
     public const LOAD_ALWAYS = 'always';
     public const LOAD_IDLE = 'idle';
     public const LOAD_INTERACTION = 'interaction';
+
+    public const CONSENT_OFF = 'off';
+    public const CONSENT_ADVANCED = 'advanced';
+    public const CONSENT_BASIC = 'basic';
 
     /**
      * Accepted formats: G-XXXX (GA4), GTM-XXXX (Tag Manager), AW-XXXX (Ads), UA-XXXX-Y, DC-XXXX.
@@ -39,12 +45,16 @@ class GoogleAnalyticsSiteConfigExtension extends Extension
         'GoogleAnalyticsType' => 'Varchar(10)',
         'GoogleAnalyticsLoadStyle' => 'Varchar(15)',
         'GoogleAnalyticsExcludeCmsUsers' => 'Boolean',
+        'GoogleAnalyticsConsentMode' => 'Varchar(10)',
+        'GoogleAnalyticsDebug' => 'Boolean',
     ];
 
     private static $defaults = [
         'GoogleAnalyticsType' => self::TYPE_AUTO,
-        'GoogleAnalyticsLoadStyle' => self::LOAD_INTERACTION,
+        'GoogleAnalyticsLoadStyle' => self::LOAD_IDLE,
         'GoogleAnalyticsExcludeCmsUsers' => true,
+        'GoogleAnalyticsConsentMode' => self::CONSENT_OFF,
+        'GoogleAnalyticsDebug' => false,
     ];
 
     public static function normalise_code(?string $code): string
@@ -85,13 +95,30 @@ class GoogleAnalyticsSiteConfigExtension extends Extension
                         self::LOAD_ALWAYS => 'Always - load immediately (most accurate, slowest)',
                         self::LOAD_IDLE => 'After page load - load once the page is ready and the browser is idle',
                         self::LOAD_INTERACTION => 'On first interaction - load when the visitor scrolls, moves the mouse, '
-                            . 'touches or presses a key (or after a short delay). Fastest page load.',
+                            . 'touches, clicks or presses a key (or after a short delay). Fastest page load.',
                     ]
                 ),
                 CheckboxField::create(
                     'GoogleAnalyticsExcludeCmsUsers',
                     'Do not track logged-in CMS users'
                 ),
+                DropdownField::create(
+                    'GoogleAnalyticsConsentMode',
+                    'Consent mode',
+                    [
+                        self::CONSENT_OFF => 'Off - no consent handling',
+                        self::CONSENT_ADVANCED => 'Advanced - load, but deny storage until consent is given',
+                        self::CONSENT_BASIC => 'Basic - do not load anything until consent is given',
+                    ]
+                )->setDescription(
+                    'For use with a cookie banner. When consent is given call '
+                    . 'window.gaConsent(true) (and window.gaConsent(false) to withdraw it). '
+                    . 'The choice is remembered in the visitor\'s browser.'
+                ),
+                CheckboxField::create(
+                    'GoogleAnalyticsDebug',
+                    'Debug mode (gtag.js only)'
+                )->setDescription('Sends hits to GA4 DebugView. Turn off when finished.'),
             ]
         );
     }

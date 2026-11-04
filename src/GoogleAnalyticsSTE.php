@@ -6,6 +6,7 @@ use SilverStripe\CMS\Controllers\ContentController;
 use SilverStripe\Control\Director;
 use SilverStripe\Core\Config\Config;
 use SilverStripe\Core\Extension;
+use SilverStripe\ORM\FieldType\DBHTMLText;
 use SilverStripe\Security\Permission;
 use SilverStripe\SiteConfig\SiteConfig;
 use SilverStripe\View\Requirements;
@@ -30,19 +31,28 @@ class GoogleAnalyticsSTE extends Extension
      */
     private static string $default_type = GoogleAnalyticsSiteConfigExtension::TYPE_AUTO;
 
-    private static string $default_load_style = GoogleAnalyticsSiteConfigExtension::LOAD_INTERACTION;
+    private static string $default_load_style = GoogleAnalyticsSiteConfigExtension::LOAD_IDLE;
 
     /**
      * For the "interaction" load style: load anyway after this many milliseconds
      * so visitors who do not interact are still counted. Set to 0 to disable.
      */
-    private static int $interaction_fallback_ms = 8000;
+    private static int $interaction_fallback_ms = 3500;
+
+    /**
+     * Nonce for a Content-Security-Policy. Better still: set it dynamically
+     * by implementing updateGANonce(&$nonce) in an extension of ContentController.
+     */
+    private static ?string $csp_nonce = null;
 
     protected static $inserted = false;
 
     public function GAMainIsOn(): bool
     {
-        if (!(Director::isLive() || isset($_GET['testanalytics']))) {
+        if (isset($_GET['testanalytics'])) {
+            return true;
+        }
+        if (!(Director::isLive())) {
             return false;
         }
         if ($this->siteConfigValue('GoogleAnalyticsExcludeCmsUsers', true) && Permission::check('CMS_ACCESS')) {
@@ -104,7 +114,7 @@ class GoogleAnalyticsSTE extends Extension
             GoogleAnalyticsSiteConfigExtension::LOAD_INTERACTION,
         ];
 
-        return in_array($style, $valid, true) ? $style : GoogleAnalyticsSiteConfigExtension::LOAD_INTERACTION;
+        return in_array($style, $valid, true) ? $style : GoogleAnalyticsSiteConfigExtension::LOAD_IDLE;
     }
 
     public function GAInteractionFallbackMs(): int
@@ -125,6 +135,75 @@ class GoogleAnalyticsSTE extends Extension
     public function GALoadInteraction(): bool
     {
         return $this->getOwner()->GAMainLoadStyle() === GoogleAnalyticsSiteConfigExtension::LOAD_INTERACTION;
+    }
+
+    /**
+     * 'off' | 'advanced' | 'basic'
+     */
+    public function GAConsentMode(): string
+    {
+        $mode = (string) $this->siteConfigValue('GoogleAnalyticsConsentMode', '');
+        $valid = [
+            GoogleAnalyticsSiteConfigExtension::CONSENT_ADVANCED,
+            GoogleAnalyticsSiteConfigExtension::CONSENT_BASIC,
+        ];
+
+        return in_array($mode, $valid, true) ? $mode : GoogleAnalyticsSiteConfigExtension::CONSENT_OFF;
+    }
+
+    public function GAConsentOn(): bool
+    {
+        return $this->getOwner()->GAConsentMode() !== GoogleAnalyticsSiteConfigExtension::CONSENT_OFF;
+    }
+
+    /**
+     * Basic consent mode: nothing is loaded until the visitor consents.
+     */
+    public function GAConsentBasic(): bool
+    {
+        return $this->getOwner()->GAConsentMode() === GoogleAnalyticsSiteConfigExtension::CONSENT_BASIC;
+    }
+
+    public function GADebug(): bool
+    {
+        return (bool) $this->siteConfigValue('GoogleAnalyticsDebug', false)
+            && $this->getOwner()->GAMainType() === GoogleAnalyticsSiteConfigExtension::TYPE_GTAG;
+    }
+
+    /**
+     * Nonce for the inline script (Content-Security-Policy). Empty if none.
+     */
+    public function GANonce(): string
+    {
+        $nonce = (string) Config::inst()->get(GoogleAnalyticsSTE::class, 'csp_nonce');
+        $this->getOwner()->extend('updateGANonce', $nonce);
+
+        // only accept base64 / base64url characters, as it is output in a script and an attribute.
+        return preg_match('/^[A-Za-z0-9+\/=_-]+$/', (string) $nonce) ? (string) $nonce : '';
+    }
+
+    /**
+     * Only worth a preconnect if we load straight away.
+     */
+    public function GAPreconnect(): bool
+    {
+        $owner = $this->getOwner();
+
+        return $owner->GALoadAlways() && !$owner->GAConsentBasic();
+    }
+
+    /**
+     * Google Tag Manager <noscript> fallback. Add $GANoScript right after the opening <body> tag.
+     * Outputs nothing for any other type.
+     */
+    public function GANoScript(): ?DBHTMLText
+    {
+        $owner = $this->getOwner();
+        if ($owner->GAMainIsOn() && $owner->GAMainCode() && $owner->GAIsGtm() && !$owner->GAConsentBasic()) {
+            return $owner->renderWith('Includes/AnalyticsNoScript');
+        }
+
+        return null;
     }
 
     public function GAIsGtm(): bool
