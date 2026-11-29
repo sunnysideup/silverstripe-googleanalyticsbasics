@@ -55,11 +55,7 @@ class GoogleAnalyticsSTE extends Extension
         if (!(Director::isLive())) {
             return false;
         }
-        if ($this->siteConfigValue('GoogleAnalyticsExcludeCmsUsers', true) && Permission::check('CMS_ACCESS')) {
-            return false;
-        }
-
-        return true;
+        return !$this->siteConfigValue('GoogleAnalyticsExcludeCmsUsers', true) || !Permission::check('CMS_ACCESS');
     }
 
     public function GAMainCode(): string
@@ -231,10 +227,10 @@ class GoogleAnalyticsSTE extends Extension
     protected function siteConfigValue(string $field, mixed $default = null): mixed
     {
         $siteConfig = SiteConfig::current_site_config();
-        if ($siteConfig && $siteConfig->hasField($field)) {
+        if ($siteConfig instanceof SiteConfig && $siteConfig->hasField($field)) {
             $value = $siteConfig->getField($field);
 
-            return $value === null ? $default : $value;
+            return $value ?? $default;
         }
 
         return $default;
