@@ -2,6 +2,7 @@
 
 namespace Sunnysideup\GoogleAnalyticsBasics;
 
+use SilverStripe\SiteConfig\SiteConfig;
 use SilverStripe\Core\Extension;
 use SilverStripe\Forms\CheckboxField;
 use SilverStripe\Forms\DropdownField;
@@ -12,7 +13,7 @@ use SilverStripe\Core\Validation\ValidationResult;
 /**
  * Adds Google Analytics settings to the SiteConfig.
  *
- * @property \SilverStripe\SiteConfig\SiteConfig|GoogleAnalyticsSiteConfigExtension $owner
+ * @property SiteConfig|GoogleAnalyticsSiteConfigExtension $owner
  * @property ?string $GoogleAnalyticsCode
  * @property ?string $GoogleAnalyticsType
  * @property ?string $GoogleAnalyticsLoadStyle
@@ -23,15 +24,21 @@ use SilverStripe\Core\Validation\ValidationResult;
 class GoogleAnalyticsSiteConfigExtension extends Extension
 {
     public const TYPE_AUTO = 'auto';
+
     public const TYPE_GTAG = 'gtag';
+
     public const TYPE_GTM = 'gtm';
 
     public const LOAD_ALWAYS = 'always';
+
     public const LOAD_IDLE = 'idle';
+
     public const LOAD_INTERACTION = 'interaction';
 
     public const CONSENT_OFF = 'off';
+
     public const CONSENT_ADVANCED = 'advanced';
+
     public const CONSENT_BASIC = 'basic';
 
     /**
@@ -113,7 +120,7 @@ class GoogleAnalyticsSiteConfigExtension extends Extension
                 )->setDescription(
                     'For use with a cookie banner. When consent is given call '
                     . 'window.gaConsent(true) (and window.gaConsent(false) to withdraw it). '
-                    . 'The choice is remembered in the visitor\'s browser.'
+                    . "The choice is remembered in the visitor's browser."
                 ),
                 CheckboxField::create(
                     'GoogleAnalyticsDebug',
