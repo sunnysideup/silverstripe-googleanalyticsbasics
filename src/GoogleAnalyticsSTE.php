@@ -175,7 +175,7 @@ class GoogleAnalyticsSTE extends Extension
         $this->getOwner()->extend('updateGANonce', $nonce);
 
         // only accept base64 / base64url characters, as it is output in a script and an attribute.
-        return preg_match('/^[A-Za-z0-9+\/=_-]+$/', (string) $nonce) ? (string) $nonce : '';
+        return preg_match('/^[A-Za-z0-9+\/=_-]+$/', $nonce) ? $nonce : '';
     }
 
     /**
@@ -227,7 +227,7 @@ class GoogleAnalyticsSTE extends Extension
     protected function siteConfigValue(string $field, mixed $default = null): mixed
     {
         $siteConfig = SiteConfig::current_site_config();
-        if ($siteConfig instanceof SiteConfig && $siteConfig->hasField($field)) {
+        if ($siteConfig->hasField($field)) {
             $value = $siteConfig->getField($field);
 
             return $value ?? $default;
