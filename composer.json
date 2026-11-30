@@ -1,36 +1,36 @@
 {
-    "name": "sunnysideup/googleanalyticsbasics",
-    "type": "silverstripe-vendormodule",
-    "description": "add google analytics to your Silverstripe website",
-    "keywords": [
-        "Silverstripe-CMS",
-        "CMS",
-        "Silverstripe",
-        "googleanalyticsbasics",
-        "google analytics",
-        "ga",
-        "analytics",
-        "google",
-        "visitors",
-        "statistics"
-    ],
-    "license": "BSD-3-Clause",
-    "authors": [
-        {
-            "name": "Nicolaas Francken",
-            "email": "modules@sunnysideup.co.nz",
-            "role": "lead developer"
-        }
-    ],
-    "require": {
-        "silverstripe/framework": "^6.0",
-        "silverstripe/cms": "^6.0",
-        "silverstripe/siteconfig": "^6.0"
-    },
-    "extra": {},
-    "autoload": {
-        "psr-4": {
-            "Sunnysideup\\GoogleAnalyticsBasics\\": "src/"
-        }
+  "name": "sunnysideup/googleanalyticsbasics",
+  "type": "silverstripe-vendormodule",
+  "description": "add google analytics to your Silverstripe website",
+  "keywords": [
+    "Silverstripe-CMS",
+    "CMS",
+    "Silverstripe",
+    "googleanalyticsbasics",
+    "google analytics",
+    "ga",
+    "analytics",
+    "google",
+    "visitors",
+    "statistics"
+  ],
+  "license": "BSD-3-Clause",
+  "authors": [
+    {
+      "name": "Nicolaas Francken",
+      "email": "modules@sunnysideup.co.nz",
+      "role": "lead developer"
     }
+  ],
+  "require": {
+    "silverstripe/framework": "^6.3.10",
+    "silverstripe/cms": "^6.0",
+    "silverstripe/siteconfig": "^6.0"
+  },
+  "extra": {},
+  "autoload": {
+    "psr-4": {
+      "Sunnysideup\\GoogleAnalyticsBasics\\": "src/"
+    }
+  }
 }
